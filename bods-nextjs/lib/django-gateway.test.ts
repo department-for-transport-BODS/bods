@@ -109,36 +109,59 @@ describe('forwardToDjango', () => {
       expect.objectContaining({
         method: 'GET',
         redirect: 'manual',
-        body: undefined,
       }),
     );
     const init = (global.fetch as jest.Mock).mock.calls[0][1] as RequestInit;
+    expect(init.body).toBeUndefined();
     const headers = new Headers(init.headers);
     expect(headers.get('host')).toBe('data.bods.local:8000');
     expect(headers.get('cookie')).toBe('sessionid=session-value');
   });
 
-  it('forwards a mutation body and CSRF header without the incoming content length', async () => {
-    const body = new ArrayBuffer(18);
+  it('streams a mutation body with its content length and CSRF header', async () => {
+    const body = new ReadableStream<Uint8Array>();
     global.fetch = jest.fn().mockResolvedValue({ status: 204 } as Response);
+    const arrayBuffer = jest.fn();
     const request = {
       method: 'PATCH',
       nextUrl: new URL('http://localhost:3000/api/publish/fares/1/'),
       headers: new Headers({
-        'content-length': String(body.byteLength),
+        'content-length': '18',
         'content-type': 'application/json',
+        expect: '100-continue',
         'x-csrftoken': 'csrf-value',
       }),
-      arrayBuffer: jest.fn().mockResolvedValue(body),
+      body,
+      arrayBuffer,
     } as unknown as NextRequest;
 
     await forwardToDjango(request, '/api/fares/1/', 'publish.localhost:8000');
 
-    const init = (global.fetch as jest.Mock).mock.calls[0][1] as RequestInit;
+    const init = (global.fetch as jest.Mock).mock.calls[0][1] as RequestInit & { duplex?: string };
     const headers = new Headers(init.headers);
     expect(init.body).toBe(body);
+    expect(init.duplex).toBe('half');
+    expect(arrayBuffer).not.toHaveBeenCalled();
     expect(headers.get('host')).toBe('publish.localhost:8000');
     expect(headers.get('x-csrftoken')).toBe('csrf-value');
-    expect(headers.has('content-length')).toBe(false);
+    expect(headers.get('content-length')).toBe('18');
+    expect(headers.has('expect')).toBe(false);
+  });
+
+  it('drops content length when a mutation has no body', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ status: 204 } as Response);
+    const request = {
+      method: 'POST',
+      nextUrl: new URL('http://localhost:3000/api/publish/fares/1/publish/'),
+      headers: new Headers({ 'content-length': '0' }),
+      body: null,
+    } as unknown as NextRequest;
+
+    await forwardToDjango(request, '/api/fares/1/publish/', 'publish.localhost:8000');
+
+    const init = (global.fetch as jest.Mock).mock.calls[0][1] as RequestInit & { duplex?: string };
+    expect(init.body).toBeUndefined();
+    expect(init.duplex).toBeUndefined();
+    expect(new Headers(init.headers).has('content-length')).toBe(false);
   });
 });

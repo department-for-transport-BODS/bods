@@ -207,6 +207,10 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
+// /api/publish/ is excluded because the proxy is a no-op for it (it falls through to
+// NextResponse.next()) and any matched request has its body cloned and capped at
+// experimental.proxyClientMaxBodySize (10MB), silently truncating dataset uploads that
+// Django accepts. Unmatched requests reach the route handler as a raw, untruncated stream.
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|govuk|assets|public).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|govuk|assets|public|api/publish/).*)'],
 };

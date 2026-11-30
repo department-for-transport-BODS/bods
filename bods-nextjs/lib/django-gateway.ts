@@ -3,11 +3,9 @@ import { DJANGO_HOSTS, serverConfig } from '@/config/server';
 import { bodsAreaFromHostname, hostnameFromHeaders } from '@/config/hosts';
 
 const BODYLESS_METHODS = new Set(['GET', 'HEAD']);
-const REQUEST_HEADERS_TO_REMOVE = [
-  'content-length',
-  'host',
-  'x-forwarded-host',
-];
+// `expect` is hop-by-hop: Next/Node already answers the client's 100-continue handshake, and
+// undici rejects the header outright, so forwarding it turns curl-style uploads into a 500.
+const REQUEST_HEADERS_TO_REMOVE = ['expect', 'host', 'x-forwarded-host'];
 
 const DJANGO_NAMESPACES = {
   www: {
@@ -84,14 +82,24 @@ export async function forwardToDjango(
   headers.set('host', upstreamHost);
   headers.set('x-forwarded-host', upstreamHost);
 
-  const body = BODYLESS_METHODS.has(request.method)
-    ? undefined
-    : await request.arrayBuffer();
+  // Stream the body rather than buffering it: Django spools large uploads to disk and has
+  // no upload size cap, so the gateway must not hold whole files in memory either.
+  // Django (WSGI) ignores chunked request bodies, so the incoming content-length is kept
+  // and undici sends it as-is with the stream. Without a body there is nothing to length.
+  const hasBody = !BODYLESS_METHODS.has(request.method) && request.body !== null;
+  if (!hasBody) {
+    headers.delete('content-length');
+  }
 
-  return fetch(upstreamUrl, {
+  const init: RequestInit & { duplex?: 'half' } = {
     method: request.method,
     headers,
-    body,
     redirect: 'manual',
-  });
+  };
+  if (hasBody) {
+    init.body = request.body;
+    init.duplex = 'half';
+  }
+
+  return fetch(upstreamUrl, init);
 }
