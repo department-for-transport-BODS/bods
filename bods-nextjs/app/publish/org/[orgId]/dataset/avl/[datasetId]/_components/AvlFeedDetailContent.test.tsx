@@ -141,9 +141,13 @@ describe('AvlFeedDetailContent', () => {
     render(<AvlFeedDetailContent />);
 
     await waitFor(() => {
-      const breadcrumbLink = screen.getByRole('link', { name: /This is a very l/ });
-      expect(breadcrumbLink).toBeInTheDocument();
+      const breadcrumb = screen.getByText(/This is a very l/, {
+        selector: '.govuk-breadcrumbs__list-item',
+      });
+      expect(breadcrumb).toHaveAttribute('aria-current', 'page');
+      expect(breadcrumb).toHaveTextContent('This is a very long...');
     });
+    expect(screen.queryByRole('link', { name: /This is a very l/ })).not.toBeInTheDocument();
   });
 
   it('links the Choose data type breadcrumb to the org dataset page', async () => {
@@ -156,17 +160,16 @@ describe('AvlFeedDetailContent', () => {
     expect(link.getAttribute('href')).not.toMatch(/\/publish\/org/);
   });
 
-  it('links the Bus Location Data Feeds and feed name breadcrumbs with trailing slashes', async () => {
+  it('links the Bus Location Data Feeds breadcrumb with a trailing slash and shows the feed name as plain text', async () => {
     mockApiGet.mockResolvedValue(mockFeedDetail);
 
     render(<AvlFeedDetailContent />);
 
     const reviewLink = await screen.findByRole('link', { name: 'Bus Location Data Feeds' });
     expect(reviewLink).toHaveAttribute('href', publishAppPath('/org/org-123/dataset/avl/'));
-    const feedLink = screen
-      .getAllByRole('link', { name: 'Test AVL Feed' })
-      .find((el) => el.closest('.govuk-breadcrumbs'));
-    expect(feedLink).toHaveAttribute('href', publishAppPath('/org/org-123/dataset/avl/dataset-456/'));
+    const feedCrumb = screen.getByText('Test AVL Feed', { selector: '.govuk-breadcrumbs__list-item' });
+    expect(feedCrumb).toHaveAttribute('aria-current', 'page');
+    expect(feedCrumb.querySelector('a')).toBeNull();
   });
 
   it('displays error when API call fails', async () => {

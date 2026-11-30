@@ -41,6 +41,7 @@ from transit_odp.publish.requires_attention import (
 from transit_odp.publish.forms import dataset
 from transit_odp.publish.views.review_list_api import AVL, build_review_list_response
 from transit_odp.timetables.tasks import delete_dataset_revision
+from transit_odp.users.constants import AccountType
 from waffle import flag_is_active
 
 
@@ -528,12 +529,19 @@ def get_avl_requires_attention_api(request, pk1):
     if user is None or not user.is_authenticated:
         return JsonResponse({"error": AUTH_REQUIRED_ERROR}, status=401)
 
-    if not user.is_org_user:
+    # Same rule as OrgUserViewMixin.has_permission: org users (not ABODS users)
+    # who belong to the organisation. Django answers 403 for any other org.
+    organisation = user.organisations.filter(id=pk1).first()
+    if (
+        not user.is_org_user
+        or user.account_type == AccountType.abods_user.value
+        or organisation is None
+    ):
         return JsonResponse({"error": ORG_ACCESS_REQUIRED_ERROR}, status=403)
 
-    organisation = _get_user_org(user, pk1)
-    if organisation is None:
-        return JsonResponse({"error": ORG_NOT_FOUND_ERROR}, status=404)
+    # Same wording as AVLRequiresAttentionView's breadcrumb ancestor.
+    data_owner = organisation.name if user.is_agent_user else "My"
+    ancestor = f"Review {data_owner} Bus Location Data"
 
     q = request.GET.get("q", "").strip()
     summary_only = request.GET.get("summaryOnly") == "1"
@@ -571,17 +579,16 @@ def get_avl_requires_attention_api(request, pk1):
         "totalInScopeInSeasonServices": total_inscope,
         "percentage": percentage,
     }
-    export_url = f"/api/avl/requires-attention/export?orgId={organisation.id}"
 
     if summary_only:
         return JsonResponse(
             {
+                "ancestor": ancestor,
                 "summary": summary,
                 "rows": [],
                 "pagination": {"currentPage": 1, "totalPages": 1},
                 "query": "",
                 "noResults": False,
-                "exportUrl": None,
             },
             status=200,
         )
@@ -610,6 +617,7 @@ def get_avl_requires_attention_api(request, pk1):
 
     return JsonResponse(
         {
+            "ancestor": ancestor,
             "summary": summary,
             "rows": results,
             "pagination": {
@@ -617,7 +625,6 @@ def get_avl_requires_attention_api(request, pk1):
                 "totalPages": paginator.num_pages or 1,
             },
             "query": q,
-            "exportUrl": export_url,
             "noResults": len(results) == 0,
         },
         status=200,

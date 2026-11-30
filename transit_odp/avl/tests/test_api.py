@@ -8,9 +8,12 @@ from django_hosts import reverse
 from config.hosts import PUBLISH_HOST
 from transit_odp.avl.factories import CAVLValidationTaskResultFactory
 from transit_odp.avl.models import CAVLValidationTaskResult
-from transit_odp.organisation.factories import AVLDatasetRevisionFactory
-from transit_odp.users.constants import OrgAdminType
-from transit_odp.users.factories import UserFactory
+from transit_odp.organisation.factories import (
+    AVLDatasetRevisionFactory,
+    OrganisationFactory,
+)
+from transit_odp.users.constants import AccountType, OrgAdminType
+from transit_odp.users.factories import AgentUserFactory, UserFactory
 
 pytestmark = pytest.mark.django_db
 
@@ -133,3 +136,54 @@ def test_edit_description_redirects_to_public_feed_detail(client_factory):
     assert response.json()["redirect"] == (
         f"/org/{dataset.organisation_id}/dataset/avl/{dataset.id}/"
     )
+
+
+def test_requires_attention_ancestor_is_my_for_org_users(client_factory):
+    user, client = _org_admin_client(client_factory)
+    org = user.organisations.first()
+
+    response = client.get(f"/api/avl/requires-attention/{org.id}/")
+
+    assert response.status_code == 200
+    assert response.json()["ancestor"] == "Review My Bus Location Data"
+
+
+@pytest.mark.parametrize("query", ["", "?summaryOnly=1"])
+def test_requires_attention_ancestor_names_the_organisation_for_agents(
+    client_factory, query
+):
+    org = OrganisationFactory(name="Agent Client Org")
+    agent = AgentUserFactory(organisations=(org,))
+    client = client_factory(host=PUBLISH_HOST)
+    client.force_login(agent)
+
+    response = client.get(f"/api/avl/requires-attention/{org.id}/{query}")
+
+    assert response.status_code == 200
+    assert response.json()["ancestor"] == "Review Agent Client Org Bus Location Data"
+
+
+def test_requires_attention_abods_user_in_org_gets_403_like_the_html_view(
+    client_factory,
+):
+    org = OrganisationFactory()
+    abods_user = UserFactory(
+        account_type=AccountType.abods_user.value, organisations=(org,)
+    )
+    client = client_factory(host=PUBLISH_HOST)
+    client.force_login(abods_user)
+
+    response = client.get(f"/api/avl/requires-attention/{org.id}/")
+
+    assert response.status_code == 403
+
+
+def test_requires_attention_other_organisation_gets_403_like_the_html_view(
+    client_factory,
+):
+    _, client = _org_admin_client(client_factory)
+    other_org = OrganisationFactory()
+
+    response = client.get(f"/api/avl/requires-attention/{other_org.id}/")
+
+    assert response.status_code == 403
