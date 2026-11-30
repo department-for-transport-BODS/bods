@@ -74,7 +74,10 @@ describe('RequiresAttentionContent', () => {
 
     const ancestor = await screen.findByRole('link', { name: 'Review My Fares Data' });
     expect(ancestor.getAttribute('href')).toMatch(/\/org\/123\/dataset\/fares\/$/);
-    expect(screen.getByRole('link', { name: 'Service Codes Requiring Attention' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Service Codes Requiring Attention' })).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Service Codes Requiring Attention', { selector: '.govuk-breadcrumbs__list-item' }),
+    ).toHaveAttribute('aria-current', 'page');
   });
 
   it('breadcrumbs follow Django: BODS, Publish, list page, attention page', async () => {
@@ -85,8 +88,11 @@ describe('RequiresAttentionContent', () => {
       'Bus Open Data Service',
       'Publish Bus Open Data',
       'Review My Timetables Data',
-      'Service Codes Requiring Attention',
     ]);
+    expect(within(breadcrumb).getByText('Service Codes Requiring Attention')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   it('links to the service-codes export returned by the API', async () => {

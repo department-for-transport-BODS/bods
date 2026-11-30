@@ -66,10 +66,11 @@ describe('OperatorsListContent', () => {
     expect(screen.getAllByText('Date registered:')).toHaveLength(2);
     expect(screen.getByText('5 March 2023')).toBeInTheDocument();
     expect(screen.getByText('30 November 2024')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Operator Profiles' }).closest('li')).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    const currentCrumb = screen.getByText('Operator Profiles', {
+      selector: '.govuk-breadcrumbs__list-item',
+    });
+    expect(currentCrumb).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('link', { name: 'Operator Profiles' })).not.toBeInTheDocument();
   });
 
   it('shows "1 result" for a single match', async () => {

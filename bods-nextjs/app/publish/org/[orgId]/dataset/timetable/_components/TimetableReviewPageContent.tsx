@@ -334,6 +334,10 @@ export function TimetableReviewPageContent({ isUpdate = false }: Readonly<Timeta
   const guidanceUrl = publishAppPath('/guidance/operator-requirements');
   const reportId = dataQuality?.reportId;
   const reportUrl = publishAppPath(`${datasetPath}/report/draft/`);
+  // Django: `url_link` if the publisher gave one, else the publish-host download view in review mode.
+  const reviewDownloadUrl = statusData?.urlLink || `${publishAppPath(`${datasetPath}/download`)}?is_review=true`;
+  // Django `review-pti-csv`; served by the Next.js proxy route at review/pti-csv.
+  const validationReportUrl = publishAppPath(`${datasetPath}/review/pti-csv`);
   const reportCsvUrl = reportId
     ? `/api/publish/timetables/data-quality-report/${orgId}/${datasetId}/${reportId}/csv/`
     : null;
@@ -353,7 +357,7 @@ export function TimetableReviewPageContent({ isUpdate = false }: Readonly<Timeta
           <h2 className="govuk-heading-m">Validation check - Passed with issues</h2>
           <p className="govuk-body">The validation report checks for compliance against the mandated TxC 2.4 v1.1 profile.</p>
           <p className="govuk-body">
-            <a className="govuk-link" href={statusData?.validationReportUrl}>Download validation report</a>
+            <a className="govuk-link" href={validationReportUrl}>Download validation report</a>
           </p>
           <p className="govuk-body">
             Some of the files in the data supplied is non-compliant and cannot be submitted to BODS as per the{' '}
@@ -541,7 +545,7 @@ export function TimetableReviewPageContent({ isUpdate = false }: Readonly<Timeta
             <div className="flex-between">
               <span>{statusData?.transxchangeVersion || ''}</span>
               <span className="no-wrap right-justify">
-                <a className="govuk-link" href={statusData?.downloadUrl}>Download .xml (TxC)</a>
+                <a className="govuk-link" href={reviewDownloadUrl}>Download .xml (TxC)</a>
               </span>
             </div>
           </td>
@@ -550,7 +554,7 @@ export function TimetableReviewPageContent({ isUpdate = false }: Readonly<Timeta
           <th scope="row" className="govuk-table__header">URL link</th>
           <td className="govuk-table__cell">
             <span className="no-wrap" id="id-publish-review-url-link">
-              <a className="govuk-link" href={statusData?.publisherUrl || undefined}>Publisher URL</a>
+              <a className="govuk-link" href={reviewDownloadUrl}>Publisher URL</a>
             </span>
           </td>
         </tr>
@@ -595,7 +599,7 @@ export function TimetableReviewPageContent({ isUpdate = false }: Readonly<Timeta
         <h2 className="govuk-heading-m">Validation check - Failed</h2>
         <p className="govuk-body">The validation report checks for compliance against the mandated TxC 2.4 v1.1 profile.</p>
         <p className="govuk-body">
-          <a className="govuk-link" href={statusData?.validationReportUrl}>Download validation report</a>
+          <a className="govuk-link" href={validationReportUrl}>Download validation report</a>
         </p>
         <p className="govuk-body">
           The timetables data supplied is non-compliant and cannot be submitted to BODS as per the{' '}
@@ -661,7 +665,7 @@ export function TimetableReviewPageContent({ isUpdate = false }: Readonly<Timeta
           <>
             <div className="govuk-grid-row">
               <div className="govuk-grid-column-two-thirds">
-                <h1 className="govuk-heading-xl">Review and publish</h1>
+                <h1 className="govuk-heading-xl app-!-mb-0 dont-break-out govuk-!-padding-top-3 govuk-!-padding-bottom-3">Review and publish</h1>
               </div>
             </div>
             <hr className="govuk-section-break govuk-section-break--m govuk-section-break--visible" />

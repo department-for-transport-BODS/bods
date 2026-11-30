@@ -3,9 +3,18 @@ import { DJANGO_HOSTS, serverConfig } from '@/config/server';
 import { bodsAreaFromHostname, hostnameFromHeaders } from '@/config/hosts';
 
 const BODYLESS_METHODS = new Set(['GET', 'HEAD']);
+// Hop-by-hop headers cannot be forwarded: Next/Node already handles them for the
+// client connection, and undici rejects `expect` and `transfer-encoding` outright.
 const REQUEST_HEADERS_TO_REMOVE = [
-  'content-length',
+  'connection',
+  'expect',
   'host',
+  'keep-alive',
+  'proxy-connection',
+  'te',
+  'trailer',
+  'transfer-encoding',
+  'upgrade',
   'x-forwarded-host',
 ];
 
@@ -84,14 +93,27 @@ export async function forwardToDjango(
   headers.set('host', upstreamHost);
   headers.set('x-forwarded-host', upstreamHost);
 
-  const body = BODYLESS_METHODS.has(request.method)
-    ? undefined
-    : await request.arrayBuffer();
+  // Stream the body when content-length is known so large uploads aren't buffered in memory.
+  // Django (WSGI) ignores chunked request bodies, so if content-length is absent we buffer
+  // the request to let undici compute and send a content-length header instead.
+  const hasBody = !BODYLESS_METHODS.has(request.method) && request.body !== null;
+  if (!hasBody) {
+    headers.delete('content-length');
+  }
 
-  return fetch(upstreamUrl, {
+  const init: RequestInit & { duplex?: 'half' } = {
     method: request.method,
     headers,
-    body,
     redirect: 'manual',
-  });
+  };
+  if (hasBody) {
+    if (headers.has('content-length')) {
+      init.body = request.body;
+      init.duplex = 'half';
+    } else {
+      init.body = await request.arrayBuffer();
+    }
+  }
+
+  return fetch(upstreamUrl, init);
 }

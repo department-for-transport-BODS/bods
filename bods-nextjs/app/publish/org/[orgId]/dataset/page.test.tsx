@@ -21,15 +21,20 @@ describe('Select dataset type page', () => {
     jest.clearAllMocks();
   });
 
-  it('shows the instruction and linked current breadcrumb', () => {
+  it('shows the instruction and the current breadcrumb as plain text', () => {
     (useAuth as jest.Mock).mockReturnValue({ user: { is_agent_user: false } });
 
     render(<SelectDatasetTypePage />);
 
     expect(screen.getByText('Please choose the type of data you would like to publish.'))
       .toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Publish a Dataset or Data Feed' }))
-      .toHaveAttribute('href', publishAppPath('/org/123/dataset'));
+    expect(screen.queryByRole('link', { name: 'Publish a Dataset or Data Feed' }))
+      .not.toBeInTheDocument();
+    expect(
+      screen.getByText('Publish a Dataset or Data Feed', {
+        selector: '.govuk-breadcrumbs__list-item',
+      }),
+    ).toHaveAttribute('aria-current', 'page');
   });
 
   it('includes the operator dashboard breadcrumb for agent users', () => {

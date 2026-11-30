@@ -25,7 +25,7 @@ from transit_odp.fares.forms import (
 from transit_odp.fares.tasks import task_run_fares_pipeline
 from transit_odp.fares.views.changelog import FaresChangelogView
 from transit_odp.fares.views.list import ListView as FaresListView
-from transit_odp.fares_validator.models import FaresValidation
+from transit_odp.fares_validator.models import FaresValidation, FaresValidationResult
 from transit_odp.organisation.constants import DatasetType
 from transit_odp.organisation.constants import FeedStatus
 from transit_odp.organisation.models import Dataset, DatasetRevision, Organisation
@@ -267,12 +267,11 @@ def get_fares_review_status_api(request, pk1, pk):
     progress, error_code = _get_revision_progress(revision)
     error_description = _get_error_description(revision, error_code)
 
-    is_fares_validator_active = False
+    is_fares_validator_active = flag_is_active(request, "is_fares_validator_active")
     validator_error = False
     schema_error = False
     validation_report_url = None
     if not is_live_detail:
-        is_fares_validator_active = flag_is_active(request, "is_fares_validator_active")
         validator_error = FaresValidation.objects.filter(
             revision_id=revision.id, organisation_id=pk1
         ).exists()
@@ -282,6 +281,19 @@ def get_fares_review_status_api(request, pk1, pk):
             kwargs={"pk1": pk1, "pk2": revision.id},
             host=config.hosts.PUBLISH_HOST,
         )
+
+    # Same rule as FaresFeedDetailView: non compliant unless a validation result
+    # exists for the revision and it is compliant; the report link needs a result.
+    is_compliant_error = True
+    show_report_link = False
+    if is_live_detail and is_fares_validator_active:
+        validation_result = FaresValidationResult.objects.filter(
+            revision_id=revision.id
+        ).first()
+        is_compliant_error = (
+            validation_result is None or not validation_result.is_compliant
+        )
+        show_report_link = validation_result is not None
 
     schema_validation_report_url = None
     if not is_live_detail and (
@@ -364,6 +376,8 @@ def get_fares_review_status_api(request, pk1, pk):
             "errorDescription": error_description,
             "schemaValidationReportUrl": schema_validation_report_url,
             "isFaresValidatorActive": is_fares_validator_active,
+            "isCompliantError": is_compliant_error,
+            "showReportLink": show_report_link,
             "validatorError": validator_error,
             "schemaError": schema_error,
             "validationReportUrl": validation_report_url,

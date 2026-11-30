@@ -8,6 +8,8 @@ import { GET as timetableRegion } from './timetable/download/bulk_archive/[regio
 import { GET as timetableCompliant } from './timetable/download/compliant_bulk_archive/route';
 import { GET as timetableChange } from './timetable/download/change_archive/[publishedAt]/route';
 import { GET as timetableGtfs } from './timetable/download/gtfs-file/[id]/route';
+import { GET as timetableDatasetDownload } from './timetable/dataset/[id]/download/route';
+import { GET as faresDatasetDownload } from './fares/dataset/[id]/download/route';
 import { GET as avlBulk } from './avl/download/bulk_archive/route';
 import { GET as avlGtfsrt } from './avl/download/gtfsrt/route';
 import { GET as avlTfl } from './avl/download/sirivm_tfl/route';
@@ -67,6 +69,25 @@ describe('data download file routes', () => {
     await timetableGtfs(request, { params: Promise.resolve({ id: 'south_east' }) });
 
     expect(mockForward).toHaveBeenCalledWith(request, '/timetable/download/gtfs-file/south_east/');
+  });
+
+  it.each([
+    ['timetable', timetableDatasetDownload, '/timetable/dataset/89560/download/'],
+    ['fares', faresDatasetDownload, '/fares/dataset/89560/download/'],
+  ])('forwards a %s dataset file download with the trailing slash Django requires', async (_name, handler, upstreamPath) => {
+    await handler(request, { params: Promise.resolve({ id: '89560' }) });
+
+    expect(mockForward).toHaveBeenCalledWith(request, upstreamPath);
+  });
+
+  it.each([
+    ['timetable', timetableDatasetDownload],
+    ['fares', faresDatasetDownload],
+  ])('does not forward a non-numeric %s dataset id', async (_name, handler) => {
+    const response = await handler(request, { params: Promise.resolve({ id: '1/../x' }) });
+
+    expect(response.status).toBe(404);
+    expect(mockForward).not.toHaveBeenCalled();
   });
 
   it('encodes path parameters so they cannot alter the upstream path', async () => {

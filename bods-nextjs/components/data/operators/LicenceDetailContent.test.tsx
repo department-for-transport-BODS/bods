@@ -110,10 +110,10 @@ describe('LicenceDetailContent', () => {
       'href',
       dataPath('/operators/10/'),
     );
-    expect(screen.getByRole('link', { name: 'PD0000001' })).toHaveAttribute(
-      'href',
-      dataPath('/operators/licence/PD0000001/?org_id=10'),
-    );
+    expect(screen.queryByRole('link', { name: 'PD0000001' })).not.toBeInTheDocument();
+    expect(
+      screen.getByText('PD0000001', { selector: '.govuk-breadcrumbs__list-item' }),
+    ).toHaveAttribute('aria-current', 'page');
     expect(screen.getByText('Overview of the available bus open data')).toBeInTheDocument();
     expect(screen.getByRole('rowheader', { name: 'Owner' })).toBeInTheDocument();
     expect(screen.getByText(/Access all data uploaded by this publisher/)).toBeInTheDocument();
@@ -135,10 +135,10 @@ describe('LicenceDetailContent', () => {
     load(licence({ organisationId: null, organisationName: 'No organisation' }));
     await screen.findByRole('heading', { level: 1 });
     expect(screen.getAllByRole('link', { name: 'No organisation' })[0]).toHaveAttribute('href', '#');
-    expect(screen.getByRole('link', { name: 'PD0000001' })).toHaveAttribute(
-      'href',
-      dataPath('/operators/licence/PD0000001/?org_id=None'),
-    );
+    expect(screen.queryByRole('link', { name: 'PD0000001' })).not.toBeInTheDocument();
+    expect(
+      screen.getByText('PD0000001', { selector: '.govuk-breadcrumbs__list-item' }),
+    ).toHaveAttribute('aria-current', 'page');
   });
 
   describe('prefetch compliance report on', () => {

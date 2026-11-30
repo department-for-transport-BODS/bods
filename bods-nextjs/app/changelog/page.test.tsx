@@ -40,10 +40,10 @@ describe('ChangelogPage', () => {
     await renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Service changelog' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Service Changelog' })).toHaveAttribute(
-      'href',
-      wwwPath('/changelog/'),
-    );
+    expect(screen.queryByRole('link', { name: 'Service Changelog' })).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByText('Service Changelog'),
+    ).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'View operator guidance' })).toHaveAttribute(
       'href',
       publishAppPath('/guidance/operator-requirements/'),

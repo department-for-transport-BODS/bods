@@ -1,7 +1,7 @@
 /** @jest-environment node */
 
 import { NextRequest } from 'next/server';
-import { proxy } from './proxy';
+import { config, proxy } from './proxy';
 
 function request(url: string, host: string, extraHeaders?: Record<string, string>): NextRequest {
   return new NextRequest(url, { headers: { host, ...extraHeaders } });
@@ -377,5 +377,22 @@ describe('subdomain routing proxy', () => {
       expect(response.headers.get('location')).toBeNull();
       expect(response.headers.get('x-middleware-rewrite')).toBeNull();
     });
+  });
+});
+
+describe('proxy matcher', () => {
+  const matcher = new RegExp(`^${config.matcher[0]}$`);
+
+  it('skips dataset upload endpoints so their body is never cloned and truncated', () => {
+    expect(matcher.test('/api/publish/timetables/create/1/')).toBe(false);
+    expect(matcher.test('/api/publish/fares/update/1/2/')).toBe(false);
+    expect(matcher.test('/api/publish/avl/create/1/')).toBe(false);
+  });
+
+  it('still runs for other API paths and pages', () => {
+    expect(matcher.test('/api/auth/login/')).toBe(true);
+    expect(matcher.test('/api/buslocation-api/subscribe/')).toBe(true);
+    expect(matcher.test('/api/')).toBe(true);
+    expect(matcher.test('/publish/org/1/dataset')).toBe(true);
   });
 });
