@@ -113,6 +113,54 @@ describe('TimetableReviewPageContent', () => {
       );
     });
 
+    it('points the TxC download and Publisher URL at the Next.js download route in review mode', () => {
+      renderContent({
+        ...successStatus,
+        urlLink: '',
+        // The API's absolute Django URL must not be used: it has no Next.js route on its own host/port.
+        downloadUrl: 'http://publish.localhost:8000/org/1/dataset/timetable/9/download/?is_review=true',
+        publisherUrl: 'http://publish.localhost:8000/org/1/dataset/timetable/9/download/?is_review=true',
+      });
+
+      const expected = publishPath('/org/1/dataset/timetable/9/download?is_review=true');
+      expect(screen.getByRole('link', { name: 'Download .xml (TxC)' })).toHaveAttribute('href', expected);
+      expect(screen.getByRole('link', { name: 'Publisher URL' })).toHaveAttribute('href', expected);
+    });
+
+    it.each([
+      ['passed-with-issues', {}],
+      ['no valid file to process', { status: 'error', error: 'NO_VALID_FILE_TO_PROCESS' }],
+    ])(
+      'links "Download validation report" to the publish-host review-pti-csv route (%s)',
+      (_label, overrides) => {
+        renderContent({
+          ...successStatus,
+          validationState: 'passed-with-issues',
+          ...overrides,
+          // Django sends a bare path; the link must still resolve on the publish host.
+          validationReportUrl: '/org/1/dataset/timetable/9/review/pti-csv',
+        });
+
+        expect(screen.getByRole('link', { name: 'Download validation report' })).toHaveAttribute(
+          'href',
+          publishPath('/org/1/dataset/timetable/9/review/pti-csv'),
+        );
+      },
+    );
+
+    it('uses the publisher URL for both links when the dataset was published from a URL', () => {
+      renderContent({ ...successStatus, urlLink: 'https://example.com/feed.xml' });
+
+      expect(screen.getByRole('link', { name: 'Download .xml (TxC)' })).toHaveAttribute(
+        'href',
+        'https://example.com/feed.xml',
+      );
+      expect(screen.getByRole('link', { name: 'Publisher URL' })).toHaveAttribute(
+        'href',
+        'https://example.com/feed.xml',
+      );
+    });
+
     it('initializes the service-number accordion after review data renders', async () => {
       renderContent(successStatus);
 
