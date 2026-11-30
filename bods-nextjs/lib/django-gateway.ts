@@ -3,9 +3,20 @@ import { DJANGO_HOSTS, serverConfig } from '@/config/server';
 import { bodsAreaFromHostname, hostnameFromHeaders } from '@/config/hosts';
 
 const BODYLESS_METHODS = new Set(['GET', 'HEAD']);
-// `expect` is hop-by-hop: Next/Node already answers the client's 100-continue handshake, and
-// undici rejects the header outright, so forwarding it turns curl-style uploads into a 500.
-const REQUEST_HEADERS_TO_REMOVE = ['expect', 'host', 'x-forwarded-host'];
+// Hop-by-hop headers cannot be forwarded: Next/Node already handles them for the
+// client connection, and undici rejects `expect` and `transfer-encoding` outright.
+const REQUEST_HEADERS_TO_REMOVE = [
+  'connection',
+  'expect',
+  'host',
+  'keep-alive',
+  'proxy-connection',
+  'te',
+  'trailer',
+  'transfer-encoding',
+  'upgrade',
+  'x-forwarded-host',
+];
 
 const DJANGO_NAMESPACES = {
   www: {
@@ -82,10 +93,9 @@ export async function forwardToDjango(
   headers.set('host', upstreamHost);
   headers.set('x-forwarded-host', upstreamHost);
 
-  // Stream the body rather than buffering it: Django spools large uploads to disk and has
-  // no upload size cap, so the gateway must not hold whole files in memory either.
-  // Django (WSGI) ignores chunked request bodies, so the incoming content-length is kept
-  // and undici sends it as-is with the stream. Without a body there is nothing to length.
+  // Stream the body when content-length is known so large uploads aren't buffered in memory.
+  // Django (WSGI) ignores chunked request bodies, so if content-length is absent we buffer
+  // the request to let undici compute and send a content-length header instead.
   const hasBody = !BODYLESS_METHODS.has(request.method) && request.body !== null;
   if (!hasBody) {
     headers.delete('content-length');
@@ -97,8 +107,12 @@ export async function forwardToDjango(
     redirect: 'manual',
   };
   if (hasBody) {
-    init.body = request.body;
-    init.duplex = 'half';
+    if (headers.has('content-length')) {
+      init.body = request.body;
+      init.duplex = 'half';
+    } else {
+      init.body = await request.arrayBuffer();
+    }
   }
 
   return fetch(upstreamUrl, init);

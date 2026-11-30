@@ -80,3 +80,21 @@ def test_live_detail_with_no_violations_is_compliant_with_report_link(
 
     assert data["isCompliantError"] is False
     assert data["showReportLink"] is True
+
+
+def test_live_detail_skips_validation_lookup_when_flag_is_off(
+    client_factory,
+):
+    dataset, get = get_live_detail(client_factory)
+    FaresValidationResultFactory(
+        revision=dataset.live_revision,
+        organisation=dataset.organisation,
+        count=0,
+    )
+
+    with override_flag(FLAG, active=False):
+        data = get()
+
+    assert data["isFaresValidatorActive"] is False
+    assert data["isCompliantError"] is True
+    assert data["showReportLink"] is False

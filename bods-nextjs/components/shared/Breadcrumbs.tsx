@@ -42,13 +42,16 @@ function isCurrentPageHref(href: string, host: string, pathname: string) {
 }
 
 // Server snapshot is null so hydration matches the server HTML; the client re-reads
-// the location after hydration and after soft navigations.
-const subscribeToNothing = () => () => undefined;
+// the location after hydration, on popstate, and whenever a page re-renders after navigation.
+const subscribeToLocation = (onStoreChange: () => void) => {
+  window.addEventListener('popstate', onStoreChange);
+  return () => window.removeEventListener('popstate', onStoreChange);
+};
 const currentLocation = () => `${window.location.host}${window.location.pathname}`;
 const serverLocation = () => null;
 
 export function Breadcrumbs({ items }: BreadcrumbsProps) {
-  const location = useSyncExternalStore(subscribeToNothing, currentLocation, serverLocation);
+  const location = useSyncExternalStore(subscribeToLocation, currentLocation, serverLocation);
   const slash = location?.indexOf('/') ?? -1;
   const host = location?.slice(0, slash);
   const pathname = location?.slice(slash) ?? '';

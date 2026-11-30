@@ -85,7 +85,9 @@ export function FaresStopMapPreview({
   const [fareStops, setFareStops] = useState<StopPoint[]>([]);
   const [isMapLoading, setIsMapLoading] = useState(false);
   const [hasLoadedStops, setHasLoadedStops] = useState(false);
-  const [hasMapFailed, setHasMapFailed] = useState(false);
+  const mapKey = `${revisionId ?? ''}:${mapboxToken}`;
+  const [failedMapKey, setFailedMapKey] = useState<string | null>(null);
+  const hasMapFailed = failedMapKey === mapKey;
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapboxMap | null>(null);
 
@@ -103,6 +105,9 @@ export function FaresStopMapPreview({
 
   useEffect(() => {
     if (!revisionId) {
+      setFareStops([]);
+      setHasLoadedStops(false);
+      setIsMapLoading(false);
       return;
     }
 
@@ -216,7 +221,7 @@ export function FaresStopMapPreview({
         // (invalid token, blocked request); later errors are only missing tiles.
         map.on('error', () => {
           if (!hasMapLoaded && !isCancelled) {
-            setHasMapFailed(true);
+            setFailedMapKey(mapKey);
           }
         });
 
@@ -242,7 +247,7 @@ export function FaresStopMapPreview({
         mapRef.current = map;
       } catch {
         if (!isCancelled) {
-          setHasMapFailed(true);
+          setFailedMapKey(mapKey);
         }
       }
     };
@@ -254,7 +259,7 @@ export function FaresStopMapPreview({
       mapRef.current?.remove?.();
       mapRef.current = null;
     };
-  }, [fareStops, hasLoadedStops, hasMapFailed, mapboxToken]);
+  }, [fareStops, hasLoadedStops, hasMapFailed, mapKey, mapboxToken]);
 
   if (mapboxToken && hasLoadedStops && !hasMapFailed) {
     return (
@@ -281,7 +286,10 @@ export function FaresStopMapPreview({
   }
 
   return (
-    <div className="review-map-placeholder govuk-!-margin-bottom-5" aria-hidden="true">
+    <div
+      className={`review-map-placeholder${withBottomMargin ? ' govuk-!-margin-bottom-5' : ''}`}
+      aria-hidden="true"
+    >
       <div className="review-map-placeholder__inner">
         {hasMapFailed ? 'Map preview unavailable' : getMapUnavailableMessage()}
       </div>

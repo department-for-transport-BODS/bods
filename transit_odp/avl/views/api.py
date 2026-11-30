@@ -531,12 +531,11 @@ def get_avl_requires_attention_api(request, pk1):
 
     # Same rule as OrgUserViewMixin.has_permission: org users (not ABODS users)
     # who belong to the organisation. Django answers 403 for any other org.
+    if not user.is_org_user or user.account_type == AccountType.abods_user.value:
+        return JsonResponse({"error": ORG_ACCESS_REQUIRED_ERROR}, status=403)
+
     organisation = user.organisations.filter(id=pk1).first()
-    if (
-        not user.is_org_user
-        or user.account_type == AccountType.abods_user.value
-        or organisation is None
-    ):
+    if organisation is None:
         return JsonResponse({"error": ORG_ACCESS_REQUIRED_ERROR}, status=403)
 
     # Same wording as AVLRequiresAttentionView's breadcrumb ancestor.

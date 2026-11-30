@@ -154,6 +154,7 @@ function FaresDatasetDetailContent({ mapboxToken }: Readonly<FaresDatasetDetailP
   // Mirrors Django's get_feed_download_url(): the publisher's URL when set, else the feed-download view.
   const downloadUrl = data?.urlLink || publishAppPath(`/org/${orgId}/dataset/fares/${datasetId}/download`);
   const publisherUrlHref = data?.urlLink || `${downloadUrl}?is_review=false`;
+  const downloadHref = `${downloadUrl}${downloadUrl.includes('?') ? '&' : '?'}is_review=true`;
 
   const showMap = Boolean(data?.revisionId) && MAP_STATUSES.has(data?.status ?? '');
 
@@ -164,7 +165,7 @@ function FaresDatasetDetailContent({ mapboxToken }: Readonly<FaresDatasetDetailP
           'publish',
           { label: 'Choose data type', href: publishAppPath(`/org/${orgId}/dataset`) },
           { label: 'Fares Data Sets', href: publishAppPath(`/org/${orgId}/dataset/fares`) },
-          { label: data?.name || `Dataset ${datasetId}`, href: datasetUrl, truncateAt: 20 },
+          { label: data?.name || `Dataset ${datasetId}`, href: datasetUrl, truncateAt: 20, current: true },
         )}
       />
       <div className="govuk-main-wrapper">
@@ -279,7 +280,7 @@ function FaresDatasetDetailContent({ mapboxToken }: Readonly<FaresDatasetDetailP
                       <th scope="row" className="govuk-table__header">Download NeTEx</th>
                       <td className="govuk-table__cell">
                         <span className="right-justify no-wrap">
-                          <a className="govuk-link" href={`${downloadUrl}?is_review=true`}>
+                          <a className="govuk-link" href={downloadHref}>
                             Download .xml
                           </a>
                         </span>

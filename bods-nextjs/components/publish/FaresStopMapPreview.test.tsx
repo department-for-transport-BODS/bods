@@ -34,6 +34,7 @@ const stops = {
 describe('FaresStopMapPreview', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockMapOn.mockReset();
     mockGet.mockResolvedValue(stops);
     MockMap.mockImplementation(() => ({
       on: mockMapOn,
@@ -94,5 +95,27 @@ describe('FaresStopMapPreview', () => {
     render(<FaresStopMapPreview revisionId={5} mapboxToken="pk.test" />);
 
     expect(await screen.findByText('Map preview unavailable')).toBeInTheDocument();
+  });
+
+  it('retries map initialisation when revisionId or mapboxToken changes after a failure', async () => {
+    const { rerender } = render(<FaresStopMapPreview revisionId={5} mapboxToken="pk.bad" />);
+
+    await waitFor(() => expect(MockMap).toHaveBeenCalledTimes(1));
+    const onError = mockMapOn.mock.calls.find(([event]) => event === 'error')?.[1];
+    act(() => onError({ error: new Error('401') }));
+    expect(await screen.findByText('Map preview unavailable')).toBeInTheDocument();
+
+    rerender(<FaresStopMapPreview revisionId={6} mapboxToken="pk.good" />);
+
+    await waitFor(() => expect(MockMap).toHaveBeenCalledTimes(2));
+    expect(screen.getByRole('region', { name: 'Map preview of fare stop points' })).toBeInTheDocument();
+  });
+
+  it('omits bottom margin on the placeholder when withBottomMargin is false', () => {
+    const { container } = render(<FaresStopMapPreview mapboxToken="pk.test" withBottomMargin={false} />);
+
+    const placeholder = container.querySelector('.review-map-placeholder');
+    expect(placeholder).toBeInTheDocument();
+    expect(placeholder).not.toHaveClass('govuk-!-margin-bottom-5');
   });
 });

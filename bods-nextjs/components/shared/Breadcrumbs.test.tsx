@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { Breadcrumbs, type BreadcrumbItem } from './Breadcrumbs';
 
 // jsdom serves tests from http://localhost.
@@ -71,5 +71,18 @@ describe('Breadcrumbs', () => {
     renderAt('/', [{ label: 'A very long dataset name', href: 'https://elsewhere.test/', truncateAt: 10 }]);
 
     expect(screen.getByRole('link', { name: 'A very lo...' })).toBeInTheDocument();
+  });
+
+  it('updates the current crumb on browser history popstate', () => {
+    renderAt('/account/', [HOME, { label: 'My account', href: 'http://localhost/account/' }]);
+    expect(screen.getByText('My account')).toHaveAttribute('aria-current', 'page');
+
+    act(() => {
+      window.history.pushState({}, '', '/');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+
+    expect(screen.getByText('Home')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'My account' })).toBeInTheDocument();
   });
 });

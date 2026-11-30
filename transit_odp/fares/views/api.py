@@ -284,11 +284,16 @@ def get_fares_review_status_api(request, pk1, pk):
 
     # Same rule as FaresFeedDetailView: non compliant unless a validation result
     # exists for the revision and it is compliant; the report link needs a result.
-    validation_result = FaresValidationResult.objects.filter(
-        revision_id=revision.id
-    ).first()
-    is_compliant_error = validation_result is None or not validation_result.is_compliant
-    show_report_link = validation_result is not None
+    is_compliant_error = True
+    show_report_link = False
+    if is_live_detail and is_fares_validator_active:
+        validation_result = FaresValidationResult.objects.filter(
+            revision_id=revision.id
+        ).first()
+        is_compliant_error = (
+            validation_result is None or not validation_result.is_compliant
+        )
+        show_report_link = validation_result is not None
 
     schema_validation_report_url = None
     if not is_live_detail and (

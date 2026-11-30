@@ -148,6 +148,38 @@ describe('forwardToDjango', () => {
     expect(headers.has('expect')).toBe(false);
   });
 
+  it('strips hop-by-hop headers and buffers chunked mutations without content length', async () => {
+    const body = new ReadableStream<Uint8Array>();
+    const buffered = new TextEncoder().encode('{"ok":true}').buffer;
+    global.fetch = jest.fn().mockResolvedValue({ status: 200 } as Response);
+    const arrayBuffer = jest.fn().mockResolvedValue(buffered);
+    const request = {
+      method: 'POST',
+      nextUrl: new URL('http://localhost:3000/api/publish/fares/1/'),
+      headers: new Headers({
+        connection: 'keep-alive',
+        'content-type': 'application/json',
+        'keep-alive': 'timeout=5',
+        'transfer-encoding': 'chunked',
+        'x-csrftoken': 'csrf-value',
+      }),
+      body,
+      arrayBuffer,
+    } as unknown as NextRequest;
+
+    await forwardToDjango(request, '/api/fares/1/', 'publish.localhost:8000');
+
+    const init = (global.fetch as jest.Mock).mock.calls[0][1] as RequestInit & { duplex?: string };
+    const headers = new Headers(init.headers);
+    expect(arrayBuffer).toHaveBeenCalledTimes(1);
+    expect(init.body).toBe(buffered);
+    expect(init.duplex).toBeUndefined();
+    expect(headers.has('transfer-encoding')).toBe(false);
+    expect(headers.has('connection')).toBe(false);
+    expect(headers.has('keep-alive')).toBe(false);
+    expect(headers.get('x-csrftoken')).toBe('csrf-value');
+  });
+
   it('drops content length when a mutation has no body', async () => {
     global.fetch = jest.fn().mockResolvedValue({ status: 204 } as Response);
     const request = {

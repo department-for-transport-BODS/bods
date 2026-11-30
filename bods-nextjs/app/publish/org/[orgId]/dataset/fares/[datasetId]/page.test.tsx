@@ -129,7 +129,7 @@ describe('FaresDatasetDetailPage', () => {
       'href',
       `${datasetUrl}/deactivate/`,
     );
-    expect(screen.getByRole('link', { name: 'Fares data set name...' })).toHaveAttribute('href', datasetUrl);
+    expect(screen.getByText('Fares data set name...')).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'View our guidelines here' })).toHaveAttribute(
       'href',
       publishAppPath('/guidance/operator-requirements'),
@@ -256,6 +256,16 @@ describe('FaresDatasetDetailPage', () => {
       expect(screen.getByRole('link', { name: 'Download .xml' })).toHaveAttribute(
         'href',
         'https://publisher.example/fares.xml?is_review=true',
+      );
+    });
+
+    it('appends is_review=true with & when the publisher URL already has query parameters', async () => {
+      mockApi({ ...detailPayload, urlLink: 'https://publisher.example/fares.xml?token=abc' });
+      render(<FaresDatasetDetailPage mapboxToken="pk.test" />);
+
+      expect(await screen.findByRole('link', { name: 'Download .xml' })).toHaveAttribute(
+        'href',
+        'https://publisher.example/fares.xml?token=abc&is_review=true',
       );
     });
 
