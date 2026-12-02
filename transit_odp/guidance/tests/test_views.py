@@ -67,7 +67,9 @@ class TestBusOperatorReqView:
         response = client.get(url, data={"section": "dataquality"})
 
         assert response.status_code == 200
-        assert b"TransXChange Version 2.4 profile v1.1a" in response.content
+        assert b"TransXChange Version 2.4 profile v1.1B" in response.content
+        assert b"Validation against TxC-PTI 1.1B profile" in response.content
+        assert b"TxC-PTI 1.1.B data" in response.content
         assert b"TxC 2.4 or 2.4.1 schema" in response.content
         assert b"TxC 2.4 PTI profile v1.1" in response.content
 
