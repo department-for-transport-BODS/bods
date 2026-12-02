@@ -1,4 +1,4 @@
-from enum import StrEnum, unique
+from enum import Enum, unique
 
 from transit_odp.common.utils.choice_enum import ChoiceEnum
 
@@ -11,7 +11,7 @@ class AVLFeedStatus(ChoiceEnum):
 
 
 @unique
-class ValidationTaskResultStatus(StrEnum):
+class ValidationTaskResultStatus(str, Enum):
     DEPLOYING = "DEPLOYING"
     SYSTEM_ERROR = "SYSTEM_ERROR"
     FEED_VALID = "FEED_VALID"
