@@ -518,9 +518,16 @@ body {
   text-align: right;
 }
 
+/* transit_odp/frontend/assets/sass/common.scss
+   `word-break: break-word` lets long unbroken values (file names, URLs) shrink to min-content, so the table's
+   header column keeps its Django width and the value wraps instead of stretching the table. */
 .dont-break-out {
-  word-wrap: break-word;
   overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
+  -webkit-hyphens: auto;
+  -moz-hyphens: auto;
+  hyphens: auto;
 }
 
 .stacked {
