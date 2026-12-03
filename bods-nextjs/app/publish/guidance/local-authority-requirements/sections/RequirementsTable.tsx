@@ -1,4 +1,4 @@
-import { TRANSXCHANGE_VERSION } from '@/config/client';
+import { TXC_PROFILE_VERSION } from '@/config/client';
 
 export function RequirementsTable() {
   return (
@@ -14,7 +14,7 @@ export function RequirementsTable() {
       <tbody className="govuk-table__body">
         <tr className="govuk-table__row">
           <td className="govuk-table__cell">Timetable</td>
-          <td className="govuk-table__cell">TransXChange Version {TRANSXCHANGE_VERSION}</td>
+          <td className="govuk-table__cell">TransXChange Version {TXC_PROFILE_VERSION}</td>
           <td className="govuk-table__cell">31st December 2020</td>
           <td className="govuk-table__cell">Operator</td>
         </tr>

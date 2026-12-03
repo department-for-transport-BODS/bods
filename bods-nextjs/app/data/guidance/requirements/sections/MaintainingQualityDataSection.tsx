@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { publishAppPath, wwwPath } from '@/config/client';
+import { publishAppPath, TXC_PROFILE_VERSION, wwwPath } from '@/config/client';
 import { useSupportConfig } from '@/components/shared/SupportConfigProvider';
 
 export function MaintainingQualityDataSection() {
@@ -18,7 +18,7 @@ export function MaintainingQualityDataSection() {
       <h3 data-qa="all-data-header" className="govuk-heading-m">BODS Compliant data</h3>
       <p className="govuk-body">
         Currently for timetables data, BODS mandates that all publishers produce timetables data
-        in TransXChange 2.4 v1.1A PTI profile. This profile is an extension of general schema and
+        in TransXChange {TXC_PROFILE_VERSION} v1.1B PTI profile. This profile is an extension of general schema and
         makes certain fields mandatory, whilst clarifying the specific use of some other fields
         in TransXChange. The full PTI profile can be found here:
         <br />

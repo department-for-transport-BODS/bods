@@ -1,3 +1,4 @@
+import { TXC_SCHEMA_VERSION, TXC_PROFILE_VERSION } from '@/config/client';
 import { SingleJourneyMatchingLogic } from './SingleJourneyMatchingLogic';
 
 const SIRI_MANDATORY_FIELDS = [
@@ -38,8 +39,8 @@ export function DataQualitySection() {
         <tbody className="govuk-table__body">
           <tr data-qa="timetable-row" className="govuk-table__row">
             <td className="govuk-table__cell">Timetable</td>
-            <td className="govuk-table__cell">TransXChange Version 2.4 profile v1.1a</td>
-            <td className="govuk-table__cell"><p className="govuk-body">Validation against TxC-PTI 1.1a profile</p><p className="govuk-body">Data Quality report</p></td>
+            <td className="govuk-table__cell">TransXChange Version {TXC_PROFILE_VERSION} profile v1.1b</td>
+            <td className="govuk-table__cell"><p className="govuk-body">Validation against TxC-PTI 1.1b profile</p><p className="govuk-body">Data Quality report</p></td>
           </tr>
           <tr data-qa="bus-location-row" className="govuk-table__row">
             <td className="govuk-table__cell">Bus location</td>
@@ -48,14 +49,14 @@ export function DataQualitySection() {
           </tr>
           <tr data-qa="basic-fares-row" className="govuk-table__row"><td className="govuk-table__cell">Basic fares</td><td className="govuk-table__cell">UK NeTEx 1.10</td><td className="govuk-table__cell">Validation against schema</td></tr>
           <tr data-qa="complex-fares-row" className="govuk-table__row"><td className="govuk-table__cell">Complex fares</td><td className="govuk-table__cell">UK NeTEx 1.10</td><td className="govuk-table__cell">Validation against schema</td></tr>
-          <tr className="govuk-table__row"><td className="govuk-table__cell">Matching bus Location to timetables data</td><td className="govuk-table__cell">DfT BODS SIRI-VM profile and its corresponding TransXChange Version 2.4 TxC-PTI 1.1.a data</td><td className="govuk-table__cell">Validation against SIRI-VM PTI and data matching v1.1</td></tr>
+          <tr className="govuk-table__row"><td className="govuk-table__cell">Matching bus Location to timetables data</td><td className="govuk-table__cell">DfT BODS SIRI-VM profile and its corresponding TransXChange Version {TXC_PROFILE_VERSION} TxC-PTI 1.1.b data</td><td className="govuk-table__cell">Validation against SIRI-VM PTI and data matching v1.1</td></tr>
         </tbody>
       </table>
 
       <p className="govuk-body">Data quality checks are provided on the data supplied to the service to help operators identify and understand issues within their data. The issues identified may prevent a data consumer using and sharing their data with passengers. High data quality is expected for all data published on the service. It reduces barriers to entry for innovators and consumers and enables trust between passengers and the public transport network.</p>
 
       <h2 className="govuk-heading-m">Timetables data</h2>
-      <p className="govuk-body">TransXChange data undergoes two sets of checks. In the first validation stage, it is checked against the TxC 2.4 schema and the PTI profile v1.1. The TxC 2.4 schema is the basic data standard mandated by DfT, and the PTI profile v1.1 is an additional mandate that clarifies the standard and creates a common, unambiguous data format. Find out more about the <a className="govuk-link" href="https://pti.org.uk/system/files/files/TransXChange%20PTI%20Profile%20v1-1.pdf" target="_blank" rel="noopener noreferrer">differences between the TxC 2.4 schema and the PTI profile v1.1</a>.</p>
+      <p className="govuk-body">TransXChange data undergoes two sets of checks. In the first validation stage, it is checked against the TxC {TXC_SCHEMA_VERSION} schema and the PTI profile v1.1. The TxC {TXC_SCHEMA_VERSION} schema is the basic data standard mandated by DfT, and the PTI profile v1.1 is an additional mandate that clarifies the standard and creates a common, unambiguous data format. Find out more about the <a className="govuk-link" href="https://pti.org.uk/system/files/files/TransXChange%20PTI%20Profile%20v1-1.pdf" target="_blank" rel="noopener noreferrer">differences between the TxC {TXC_SCHEMA_VERSION} schema and the PTI profile v1.1</a>.</p>
       <p className="govuk-body">From 31 December 2020, files non-compliant to the PTI profile 1.1 will be rejected upon submission.</p>
       <p className="govuk-body">The feedback from the first upload validation is provided to the user to share with their software suppliers. In the second review step, a further data quality check produces a report highlighting common errors. Some observations are critical and must be rectified; others are advisory and may be false positives. Operators should use these reports as suggested improvements to their timetable data.</p>
 
