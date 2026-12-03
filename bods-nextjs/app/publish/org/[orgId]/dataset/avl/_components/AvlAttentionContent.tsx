@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 import { useApiResource } from '@/hooks/useApiResource';
 import { Pagination } from '@/components/shared/Pagination';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs';
+import { ForbiddenMessage } from '@/components/shared/ForbiddenMessage';
 import { publishAppPath } from '@/config/client';
 import { hostBreadcrumbs } from '@/lib/host-breadcrumbs';
 
@@ -22,6 +23,7 @@ interface AttentionRow {
 }
 
 interface AttentionPageResponse {
+  ancestor?: string;
   summary: AttentionSummary;
   rows: AttentionRow[];
   pagination: {
@@ -29,7 +31,6 @@ interface AttentionPageResponse {
     totalPages: number;
   };
   query: string;
-  exportUrl: string | null;
   noResults: boolean;
 }
 
@@ -55,7 +56,10 @@ export function AvlAttentionContent() {
     const payload = (await response.json().catch(() => ({}))) as AttentionPageResponse & { error?: string };
 
     if (!response.ok) {
-      throw new Error(payload.error || `Unable to load service code attention data (status ${response.status})`);
+      throw Object.assign(
+        new Error(payload.error || `Unable to load service code attention data (status ${response.status})`),
+        { status: response.status },
+      );
     }
 
     return payload;
@@ -65,11 +69,18 @@ export function AvlAttentionContent() {
     data,
     isLoading,
     error,
+    errorStatus,
   } = useApiResource<AttentionPageResponse>(loadAttentionData, 'Unable to load service code attention data.');
 
   const summary = data?.summary;
   const backUrl = publishAppPath(`/org/${orgId}/dataset/avl/`);
   const pageBaseUrl = publishAppPath(`/org/${orgId}/dataset/avl/attention/`);
+  const exportUrl = publishAppPath(`/org/${orgId}/dataset/timetable/compliance-report/`);
+
+  // Django's OrgUserViewMixin answers ABODS, non-org and other-organisation users with its 403 page.
+  if (errorStatus === 403) {
+    return <ForbiddenMessage />;
+  }
 
   return (
     <>
@@ -78,7 +89,7 @@ export function AvlAttentionContent() {
           items={hostBreadcrumbs(
             'publish',
             {
-              label: 'Review My Bus Location Data',
+              label: data?.ancestor ?? 'Review My Bus Location Data',
               href: backUrl,
             },
             {
@@ -223,13 +234,11 @@ export function AvlAttentionContent() {
               <div className="govuk-grid-row govuk-!-margin-top-5">
                 <div className="govuk-grid-column-full">
                   <p className="govuk-body-s">Use the link below to download and view the entire list of service codes</p>
-                  {data?.exportUrl ? (
-                    <p className="govuk-body-s">
-                      <a className="govuk-link" href={data.exportUrl}>
-                        Download detailed export
-                      </a>
-                    </p>
-                  ) : null}
+                  <p className="govuk-body-s">
+                    <a className="govuk-link" href={exportUrl}>
+                      Download detailed export
+                    </a>
+                  </p>
                 </div>
               </div>
             </>

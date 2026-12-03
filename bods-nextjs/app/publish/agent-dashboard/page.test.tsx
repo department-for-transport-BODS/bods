@@ -37,10 +37,10 @@ describe('Agent Dashboard - Page', () => {
 
     render(<AgentDashboardPage />);
 
-    expect(screen.getByRole('link', { name: 'Agent Dashboard' })).toHaveAttribute(
-      'href',
-      publishAppPath('/agent-dashboard'),
-    );
+    expect(screen.queryByRole('link', { name: 'Agent Dashboard' })).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Agent Dashboard', { selector: '.govuk-breadcrumbs__list-item' }),
+    ).toHaveAttribute('aria-current', 'page');
     expect(await screen.findByText(/don't have any operators yet/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Go to My Account' })).toHaveAttribute(
       'href',

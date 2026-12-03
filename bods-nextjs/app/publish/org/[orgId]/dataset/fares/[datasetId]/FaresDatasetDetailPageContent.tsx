@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
+import { FaresStopMapPreview } from '@/components/publish/FaresStopMapPreview';
 import { ErrorSummary } from '@/components/shared';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs';
 import { api } from '@/lib/api-client';
@@ -12,6 +13,7 @@ import { hostBreadcrumbs } from '@/lib/host-breadcrumbs';
 
 type FaresDetailResponse = {
   datasetId: number;
+  revisionId?: number;
   status: string;
   name?: string;
   description?: string;
@@ -21,7 +23,6 @@ type FaresDetailResponse = {
   lastModified?: string;
   lastModifiedUser?: string;
   urlLink?: string;
-  downloadUrl?: string;
   metadata?: {
     numOfFareZones?: number | null;
     numOfLines?: number | null;
@@ -32,6 +33,9 @@ type FaresDetailResponse = {
     validTo?: string | null;
   };
   error?: string | null;
+  isFaresValidatorActive?: boolean;
+  isCompliantError?: boolean;
+  showReportLink?: boolean;
 };
 
 function formatDateTime(value?: string | null): string {
@@ -86,13 +90,20 @@ function statusLabel(status?: string) {
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
 
-function FaresDatasetDetailContent() {
+// Django FaresDatasetDetailView: `show_map = status in (EXPIRED, INACTIVE, LIVE)`.
+const MAP_STATUSES = new Set(['live', 'expired', 'inactive']);
+
+type FaresDatasetDetailPageProps = {
+  mapboxToken: string;
+};
+
+function FaresDatasetDetailContent({ mapboxToken }: Readonly<FaresDatasetDetailPageProps>) {
   const params = useParams();
   const orgId = params.orgId as string;
   const datasetId = params.datasetId as string;
   const datasetUrl = publishAppPath(`/org/${orgId}/dataset/fares/${datasetId}`);
-  const updateDatasetUrl = `${datasetUrl}/update`;
-  const deactivateDatasetUrl = `${datasetUrl}/deactivate`;
+  const updateDatasetUrl = `${datasetUrl}/update/`;
+  const deactivateDatasetUrl = `${datasetUrl}/deactivate/`;
   const editDescriptionUrl = `${datasetUrl}/dataset-edit/`;
   const changelogUrl = `${datasetUrl}/changelog/`;
 
@@ -136,6 +147,17 @@ function FaresDatasetDetailContent() {
     };
   }, [datasetId, orgId]);
 
+  const validationReportUrl = publishAppPath(
+    `/org/${orgId}/dataset/fares-validator/${data?.revisionId ?? ''}/export/`,
+  );
+
+  // Mirrors Django's get_feed_download_url(): the publisher's URL when set, else the feed-download view.
+  const downloadUrl = data?.urlLink || publishAppPath(`/org/${orgId}/dataset/fares/${datasetId}/download`);
+  const publisherUrlHref = data?.urlLink || `${downloadUrl}?is_review=false`;
+  const downloadHref = `${downloadUrl}${downloadUrl.includes('?') ? '&' : '?'}is_review=true`;
+
+  const showMap = Boolean(data?.revisionId) && MAP_STATUSES.has(data?.status ?? '');
+
   return (
     <div className="govuk-width-container">
       <Breadcrumbs
@@ -143,7 +165,7 @@ function FaresDatasetDetailContent() {
           'publish',
           { label: 'Choose data type', href: publishAppPath(`/org/${orgId}/dataset`) },
           { label: 'Fares Data Sets', href: publishAppPath(`/org/${orgId}/dataset/fares`) },
-          { label: data?.name || `Dataset ${datasetId}`, href: datasetUrl, truncateAt: 20 },
+          { label: data?.name || `Dataset ${datasetId}`, href: datasetUrl, truncateAt: 20, current: true },
         )}
       />
       <div className="govuk-main-wrapper">
@@ -164,9 +186,9 @@ function FaresDatasetDetailContent() {
 
             <div className="govuk-grid-row">
               <div className="govuk-grid-column-two-thirds">
-                <div className="review-map-placeholder govuk-!-margin-bottom-5" aria-hidden="true">
-                  <div className="review-map-placeholder__inner">Map preview</div>
-                </div>
+                {showMap ? (
+                  <FaresStopMapPreview revisionId={data.revisionId} mapboxToken={mapboxToken} withBottomMargin={false} />
+                ) : null}
 
                 <table className="govuk-table dataset-property-table">
                   <tbody className="govuk-table__body">
@@ -210,6 +232,32 @@ function FaresDatasetDetailContent() {
                         </span>
                       </td>
                     </tr>
+                    {data.isFaresValidatorActive ? (
+                      <tr className="govuk-table__row">
+                        <th scope="row" className="govuk-table__header">BODS Compliant data</th>
+                        <td colSpan={2} className="govuk-table__cell">
+                          {data.isCompliantError ? (
+                            <>
+                              <div className="govuk-warning-text stacked govuk-!-margin-bottom-0">
+                                <span className="govuk-warning-text__icon content-box" aria-hidden="true">
+                                  !
+                                </span>
+                                <span className="app-step-nav-related_white-top-border app-task-list__items_bottom-padding">
+                                  Non compliant
+                                </span>
+                              </div>
+                              {data.showReportLink ? (
+                                <a className="govuk-link govuk-!-margin-left-6" href={validationReportUrl}>
+                                  Download validation report
+                                </a>
+                              ) : null}
+                            </>
+                          ) : (
+                            <span className="item__value">Compliant</span>
+                          )}
+                        </td>
+                      </tr>
+                    ) : null}
                     <tr className="govuk-table__row">
                       <th scope="row" className="govuk-table__header">Owner</th>
                       <td className="govuk-table__cell">{data.ownerName || '-'}</td>
@@ -221,25 +269,21 @@ function FaresDatasetDetailContent() {
                     <tr className="govuk-table__row">
                       <th scope="row" className="govuk-table__header">URL link</th>
                       <td className="govuk-table__cell">
-                        {data.urlLink ? (
-                          <Link className="govuk-link" href={data.urlLink}>
+                        <span className="right-justify no-wrap" id="id-publish-review-url-link">
+                          <a className="govuk-link" href={publisherUrlHref}>
                             Publisher URL
-                          </Link>
-                        ) : (
-                          '-'
-                        )}
+                          </a>
+                        </span>
                       </td>
                     </tr>
                     <tr className="govuk-table__row">
                       <th scope="row" className="govuk-table__header">Download NeTEx</th>
                       <td className="govuk-table__cell">
-                        {data.downloadUrl ? (
-                          <Link className="govuk-link" href={data.downloadUrl}>
+                        <span className="right-justify no-wrap">
+                          <a className="govuk-link" href={downloadHref}>
                             Download .xml
-                          </Link>
-                        ) : (
-                          '-'
-                        )}
+                          </a>
+                        </span>
                       </td>
                     </tr>
                     <tr className="govuk-table__row">
@@ -275,7 +319,7 @@ function FaresDatasetDetailContent() {
                       <td className="govuk-table__cell">{data.metadata?.numOfFareProducts ?? '-'}</td>
                     </tr>
                     <tr className="govuk-table__row">
-                      <th scope="row" className="govuk-table__header">Number of user profiles</th>
+                      <th scope="row" className="govuk-table__header">Number of user types</th>
                       <td className="govuk-table__cell">{data.metadata?.numOfUserProfiles ?? '-'}</td>
                     </tr>
                     <tr className="govuk-table__row">
@@ -332,10 +376,10 @@ function FaresDatasetDetailContent() {
   );
 }
 
-export default function FaresDatasetDetailPage() {
+export default function FaresDatasetDetailPage({ mapboxToken }: Readonly<FaresDatasetDetailPageProps>) {
   return (
     <ProtectedRoute>
-      <FaresDatasetDetailContent />
+      <FaresDatasetDetailContent mapboxToken={mapboxToken} />
     </ProtectedRoute>
   );
 }

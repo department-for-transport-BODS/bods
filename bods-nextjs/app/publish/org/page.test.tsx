@@ -65,8 +65,13 @@ describe("SelectOrgPage routing", () => {
       screen.getByRole("heading", { name: "Operator Dashboard" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Operator Dashboard" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("link", { name: "Operator Dashboard" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Operator Dashboard", {
+        selector: ".govuk-breadcrumbs__list-item",
+      }),
+    ).toHaveAttribute("aria-current", "page");
     expect(
       await screen.findByText("Choose an operator to view or publish data"),
     ).toBeInTheDocument();

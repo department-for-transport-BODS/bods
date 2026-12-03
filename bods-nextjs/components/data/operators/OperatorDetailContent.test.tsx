@@ -80,10 +80,10 @@ describe('OperatorDetailContent', () => {
 
     expect(document.title).toBe('Operator details');
     expect(screen.getByRole('link', { name: 'Operator Profiles' })).toHaveAttribute('href', dataPath('/operators/'));
-    expect(screen.getByRole('link', { name: 'Alpha Buses With A…' })).toHaveAttribute(
-      'href',
-      dataPath('/operators/12/'),
-    );
+    expect(screen.queryByRole('link', { name: 'Alpha Buses With A…' })).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Alpha Buses With A…', { selector: '.govuk-breadcrumbs__list-item' }),
+    ).toHaveAttribute('aria-current', 'page');
   });
 
   describe('legacy layout (complete service pages flag off)', () => {

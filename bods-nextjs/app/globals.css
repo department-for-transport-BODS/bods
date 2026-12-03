@@ -500,9 +500,34 @@ body {
   margin-bottom: 30px;
 }
 
+/* transit_odp/frontend/assets/sass/components/table/_dataset_property_table.scss */
+.consumer-property-table .govuk-table__row th {
+  width: 30%;
+  padding-right: 2rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.consumer-property-table .govuk-table__row td {
+  vertical-align: middle;
+  text-align: left;
+  padding: 1.25rem 0;
+}
+
+.consumer-property-table .govuk-table__row td:nth-child(3) {
+  text-align: right;
+}
+
+/* transit_odp/frontend/assets/sass/common.scss
+   `word-break: break-word` lets long unbroken values (file names, URLs) shrink to min-content, so the table's
+   header column keeps its Django width and the value wraps instead of stretching the table. */
 .dont-break-out {
-  word-wrap: break-word;
   overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
+  -webkit-hyphens: auto;
+  -moz-hyphens: auto;
+  hyphens: auto;
 }
 
 .stacked {
@@ -529,6 +554,12 @@ body {
 
 .dataset-property-table .flex-between {
   align-items: flex-start;
+}
+
+/* govuk-frontend 5 caps tags at 160px, which wraps "NO CRITICAL ISSUES"; Django's tags are uncapped. */
+.app-dqs-panel .govuk-tag,
+.dataset-property-table .govuk-tag {
+  max-width: none;
 }
 
 .govuk-button-group {
@@ -1279,7 +1310,8 @@ span.text-color-red {
 }
 
 .timetable-review-panel {
-  border: 3px solid var(--govuk-colour-black);
+  /* Django `.app-dqs-panel` extends `.govuk-panel`, which has a 5px border. */
+  border: 5px solid var(--govuk-colour-black);
   margin-bottom: 15px;
   padding: 20px;
 }
