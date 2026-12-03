@@ -1,6 +1,51 @@
 {% load i18n %}
 
 <h3 class="govuk-heading-m govuk-!-margin-bottom-5">
+  {% trans "December 2026 (1.67.0)" %}
+</h3>
+<h4 class="govuk-heading-s govuk-!-margin-bottom-5">Release 1.67.0 (Dec 2026)</h4>
+<p class="govuk-body govuk-!-font-size-19">
+  {% blocktrans %}
+    This release deployed the following changes:
+  {% endblocktrans %}
+</p>
+<ul class="govuk-list govuk-list--bullet">
+  <li>
+    {% blocktrans %}
+      Resolved issues in request logging to improve resiliency of the BODS API Service.
+    {% endblocktrans %}
+  </li>
+  <li>
+    {% blocktrans %}
+      Modified the approach to the processing of TNDS files from Traveline to improve stability.
+    {% endblocktrans %}
+  </li>
+  <li>
+    {% blocktrans %}
+      Increased the resilience of the TxC Analysis process.
+    {% endblocktrans %}
+  </li>
+  <li>
+    {% blocktrans %}
+      Introduced backend support for TxC version 2.4.1 to allow operators to provide timetables in this format.
+    {% endblocktrans %}
+  </li>
+  <li>
+    {% blocktrans %}
+      Resolved an issue when a TxC file fails validation due to an invalid Authority Name, providing a more descriptive error message.
+    {% endblocktrans %}
+  </li>
+  <li>
+    {% blocktrans %}
+      Removed legacy BODS code that is no longer required, reducing technical debt and simplifying future development.
+    {% endblocktrans %}
+  </li>
+  <li>
+    {% blocktrans %}
+      Upgraded components to address potential security vulnerabilities.
+    {% endblocktrans %}
+  </li>
+</ul><h3 class="govuk-heading-m govuk-!-margin-bottom-5">
   {% trans "November 2026 (1.66.0)" %}
 </h3>
 <h4 class="govuk-heading-s govuk-!-margin-bottom-5">Release 1.66.0 (Nov 2026)</h4>
@@ -38,21 +83,6 @@
   <li>
     {% blocktrans %}
       Resolved an issue where the Sign Out button in PDBRD did not correctly log users out of the application.
-    {% endblocktrans %}
-  </li>
-  <li>
-    {% blocktrans %}
-      Resolved an issue affecting the updating and deletion of users within the BODS administration interface.
-    {% endblocktrans %}
-  </li>
-  <li>
-    {% blocktrans %}
-      Decommissioned an unused legacy WECA background task.
-    {% endblocktrans %}
-  </li>
-  <li>
-    {% blocktrans %}
-      Updated the BODS database to improve capacity and prevent database sequence exhaustion.
     {% endblocktrans %}
   </li>
   <li>
