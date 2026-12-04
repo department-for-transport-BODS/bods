@@ -6,7 +6,7 @@ import { useCallback, useEffect } from 'react';
 import { ErrorDisplay, LoadingSpinner } from '@/components/shared';
 import { useApiResource } from '@/hooks/useApiResource';
 import { api } from '@/lib/api-client';
-import { publishAppPath } from '@/config/client';
+import { PTI_PROFILE_VERSION, publishAppPath } from '@/config/client';
 import { formatDateWithOrdinal } from '@/lib/utils/date';
 import styles from './TimetableUpdateSuccessContent.module.css';
 
@@ -61,7 +61,7 @@ export function TimetableUpdateSuccessContent({ update = false }: Readonly<{ upd
                 ? 'We have sent you a confirmation email.'
                 : `We have sent you a confirmation email. However please note that after ${formatDateWithOrdinal(
                     data.ptiEnforcedDate,
-                  )}, BODS won't be accepting any files which are not TransxChange PTI profile v1.1 compliant. Please contact your scheduling supplier to update your data.`}
+                  )}, BODS won't be accepting any files which are not TransxChange PTI profile v${PTI_PROFILE_VERSION} compliant. Please contact your scheduling supplier to update your data.`}
             </p>
             <hr className="govuk-section-break govuk-section-break--xl govuk-section-break" />
             <h2 className="govuk-heading-m">What happens next?</h2>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/shared/Breadcrumbs';
-import { dataPath, wwwPath } from '@/config/client';
+import { dataPath, PTI_PROFILE_VERSION, wwwPath } from '@/config/client';
 import { hostBreadcrumbs } from '@/lib/host-breadcrumbs';
 import { TxcHelp } from '@/components/data/bulk-download/help-modals';
 import { DownloadHelpModal } from './DownloadHelpModal';
@@ -199,7 +199,7 @@ export function DownloadsContent({ isGtfsServiceAlertsLive, ptiPdfUrl }: Downloa
             <li>
               <b>Format:</b> TransXChange <TxcHelp ptiPdfUrl={ptiPdfUrl} /> GTFS <GtfsHelp />
             </li>
-            <Attribute label="TXC profile">TXC 2.4 PTI v1.1</Attribute>
+            <Attribute label="TXC profile">TXC 2.4 PTI v{PTI_PROFILE_VERSION}</Attribute>
             <Attribute label="Mode">Bus</Attribute>
             <Attribute label="File type">ZIP file</Attribute>
             <Attribute label="Update frequency">Daily 6:00 am and 6:00 pm GMT</Attribute>
