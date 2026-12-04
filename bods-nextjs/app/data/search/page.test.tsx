@@ -23,7 +23,7 @@ describe('DataSearchSelectPage', () => {
   it('shows the Django TXC profile text', async () => {
     const { container } = await renderPage();
 
-    expect(container).toHaveTextContent('Format : TXC 2.4 PTI 1.1.B');
+    expect(container).toHaveTextContent('Format : TXC 2.4 PTI 1.1.b');
   });
 
   it('renders a help icon next to each format, matching Django', async () => {

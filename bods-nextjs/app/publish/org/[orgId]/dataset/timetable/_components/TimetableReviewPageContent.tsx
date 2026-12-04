@@ -8,7 +8,7 @@ import { ErrorSummary } from '@/components/shared';
 import { api } from '@/lib/api-client';
 import { navigateTo } from '@/lib/navigate-to';
 import { PublishStepper } from '@/components/publish';
-import { publishAppPath, wwwPath } from '@/config/client';
+import { PTI_PROFILE_VERSION, publishAppPath, wwwPath } from '@/config/client';
 import { formatDateTime } from '@/lib/utils/date';
 import { useDatasetReview } from '@/hooks/useDatasetReview';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -355,7 +355,7 @@ export function TimetableReviewPageContent({ isUpdate = false }: Readonly<Timeta
       {hasValidationIssues ? (
         <>
           <h2 className="govuk-heading-m">Validation check - Passed with issues</h2>
-          <p className="govuk-body">The validation report checks for compliance against the mandated TxC 2.4 v1.1 profile.</p>
+          <p className="govuk-body">The validation report checks for compliance against the mandated TxC 2.4 v{PTI_PROFILE_VERSION} profile.</p>
           <p className="govuk-body">
             <a className="govuk-link" href={validationReportUrl}>Download validation report</a>
           </p>
@@ -597,7 +597,7 @@ export function TimetableReviewPageContent({ isUpdate = false }: Readonly<Timeta
     <>
       <PtiPanel>
         <h2 className="govuk-heading-m">Validation check - Failed</h2>
-        <p className="govuk-body">The validation report checks for compliance against the mandated TxC 2.4 v1.1 profile.</p>
+        <p className="govuk-body">The validation report checks for compliance against the mandated TxC 2.4 v{PTI_PROFILE_VERSION} profile.</p>
         <p className="govuk-body">
           <a className="govuk-link" href={validationReportUrl}>Download validation report</a>
         </p>

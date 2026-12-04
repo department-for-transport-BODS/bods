@@ -6,7 +6,7 @@
  *         transit_odp/browse/templates/browse/snippets/help_modals/data_quality_report.html
  */
 
-import { publishAppPath, publishPath } from '@/config/client';
+import { PTI_PROFILE_VERSION, publishAppPath, publishPath } from '@/config/client';
 import { DatasetHelpModal } from './DatasetHelpModal';
 import type { DatasetDetailDataQuality } from './types';
 
@@ -46,7 +46,7 @@ export function TimetableDataQualityRow({
         Data quality report
         <DatasetHelpModal heading="Data Quality Report">
           <p className="govuk-body">
-            Beyond the usual validation check for the TransXChange 2.4 v1.1 PTI, BODS does additional checks to
+            Beyond the usual validation check for the TransXChange 2.4 v{PTI_PROFILE_VERSION} PTI, BODS does additional checks to
             ascertain the quality of the data and assigns a subsequent score to the data set. More information on the
             data quality checks can be{' '}
             <a

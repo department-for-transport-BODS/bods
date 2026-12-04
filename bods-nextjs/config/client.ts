@@ -9,6 +9,7 @@ export const HOSTS = buildBodsHosts(bodsBaseDomain, bodsPort);
 
 export const TXC_PROFILE_VERSION = '2.4';
 export const TXC_SCHEMA_VERSION = '2.4';
+export const PTI_PROFILE_VERSION = '1.1';
 
 export { hostPath };
 
