@@ -1,16 +1,16 @@
 .PHONY: %
 
 up:
-	docker-compose up
+	docker compose up
 
 up-bg:
-	docker-compose up -d
+	docker compose up -d
 
 stop:
-	docker-compose down
+	docker compose down
 
 kill:
-	docker-compose kill
+	docker compose kill
 
 logs-%:
 	docker logs -f bods-$*-1
