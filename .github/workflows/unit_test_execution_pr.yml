@@ -245,7 +245,7 @@ jobs:
         DATABASE_URL: postgis://transit_odp:transit_odp@postgres:5432/transit_odp
         CELERY_BROKER_URL: redis://localhost:6379
         PTI_START_DATE: 2021-04-01
-        PTI_PDF_URL: https://pti.org.uk/system/files/files/TransXChange_UK_PTI_Profile_v1.1.A.pdf
+        PTI_PDF_URL: https://pti.org.uk/system/files/files/TransXChange_UK_PTI_Profile_v1.1.B.pdf
         PTI_ENFORCED_DATE: 2021-08-02
         DQS_URL: __change_me__
 
