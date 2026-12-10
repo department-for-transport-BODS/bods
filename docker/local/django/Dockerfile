@@ -1,5 +1,11 @@
 ARG BASE_IMAGE=python:3.10-slim
+FROM node:24-slim AS node
 FROM ${BASE_IMAGE}
+
+# Update node to match current requirements
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 
 ENV PYTHONUNBUFFERED=1 \
     POETRY_VERSION=2.5.1
