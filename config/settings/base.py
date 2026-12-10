@@ -507,6 +507,10 @@ FEED_MONITOR_MAX_RETRY_ATTEMPTS = env(
 )
 
 # NAPTAN import URL
+NAPTAN_TXC_SCHEMA_URL = env(
+    "NAPTAN_TXC_SCHEMA_URL",
+    default="http://naptan.dft.gov.uk/transxchange/schema/schemas.html",
+)
 NAPTAN_IMPORT_URL = env(
     "NAPTAN_IMPORT_URL",
     default="https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=XML",
@@ -570,7 +574,7 @@ PTI_ENFORCED_DATE = parser.parse(env("PTI_ENFORCED_DATE", default="2021-08-02"))
 
 PTI_PDF_URL = env(
     "PTI_PDF_URL",
-    default="https://pti.org.uk/system/files/files/TransXChange_UK_PTI_Profile_v1.1.A.pdf",
+    default="https://pti.org.uk/system/files/files/TransXChange_UK_PTI_Profile_v1.1.B.pdf",
 )
 
 # Microsoft Auth
