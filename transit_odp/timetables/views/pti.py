@@ -2,6 +2,7 @@ import io
 from abc import abstractmethod
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from django.conf import settings
 from django.db.models import CharField, Value
 from django.db.models.expressions import Case, When
 from django.db.models.functions import Concat
@@ -23,7 +24,7 @@ from transit_odp.timetables.views.post_schema import PostSchemaCSV
 TXC_NOTE = (
     "You need to update your data to 2.4 TxC schema in order to upload data to BODS."
 )
-TXC_URL = "http://naptan.dft.gov.uk/transxchange/schema/schemas.html"
+TXC_URL = settings.NAPTAN_TXC_SCHEMA_URL
 TXC_REF = f"Please refer to the 2.4 TxC schema document: {TXC_URL}"
 
 

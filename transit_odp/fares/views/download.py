@@ -2,6 +2,7 @@ import io
 from abc import abstractmethod
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from django.conf import settings
 from django.db.models import CharField, Value
 from django.http.response import FileResponse
 from django.views.generic.detail import DetailView
@@ -13,7 +14,7 @@ from transit_odp.organisation.models import Dataset
 from transit_odp.publish.views.timetable.download import DatasetDownloadView
 
 NETEX_SCHEMA_URL = "http://netex.uk/netex/schema/1.09c/xsd/NeTEx_publication.xsd"
-FARES_URL = "http://naptan.dft.gov.uk/transxchange/schema/schemas.html"
+FARES_URL = settings.NAPTAN_TXC_SCHEMA_URL
 FARES_REF = f"Please refer to the schema document: {NETEX_SCHEMA_URL}"
 
 
