@@ -1,4 +1,5 @@
 import { PTI_PROFILE_VERSION, TXC_SCHEMA_VERSION, TXC_PROFILE_VERSION } from '@/config/client';
+import { useSupportConfig } from '@/components/shared/SupportConfigProvider';
 import { SingleJourneyMatchingLogic } from './SingleJourneyMatchingLogic';
 
 const SIRI_MANDATORY_FIELDS = [
@@ -25,6 +26,8 @@ function FieldList({ fields }: { fields: string[] }) {
 }
 
 export function DataQualitySection() {
+  const { ptiPdfUrl } = useSupportConfig();
+
   return (
     <>
       <h1 data-qa="data-quality-header" className="govuk-heading-l">Data quality</h1>
@@ -56,7 +59,7 @@ export function DataQualitySection() {
       <p className="govuk-body">Data quality checks are provided on the data supplied to the service to help operators identify and understand issues within their data. The issues identified may prevent a data consumer using and sharing their data with passengers. High data quality is expected for all data published on the service. It reduces barriers to entry for innovators and consumers and enables trust between passengers and the public transport network.</p>
 
       <h2 className="govuk-heading-m">Timetables data</h2>
-      <p className="govuk-body">TransXChange data undergoes two sets of checks. In the first validation stage, it is checked against the TxC {TXC_SCHEMA_VERSION} schema and the PTI profile v{PTI_PROFILE_VERSION}. The TxC {TXC_SCHEMA_VERSION} schema is the basic data standard mandated by DfT, and the PTI profile v{PTI_PROFILE_VERSION} is an additional mandate that clarifies the standard and creates a common, unambiguous data format. Find out more about the <a className="govuk-link" href="https://pti.org.uk/system/files/files/TransXChange%20PTI%20Profile%20v1-1.pdf" target="_blank" rel="noopener noreferrer">differences between the TxC {TXC_SCHEMA_VERSION} schema and the PTI profile v{PTI_PROFILE_VERSION}</a>.</p>
+      <p className="govuk-body">TransXChange data undergoes two sets of checks. In the first validation stage, it is checked against the TxC {TXC_SCHEMA_VERSION} schema and the PTI profile v{PTI_PROFILE_VERSION}. The TxC {TXC_SCHEMA_VERSION} schema is the basic data standard mandated by DfT, and the PTI profile v{PTI_PROFILE_VERSION} is an additional mandate that clarifies the standard and creates a common, unambiguous data format. Find out more about the <a className="govuk-link" href={ptiPdfUrl} target="_blank" rel="noopener noreferrer">differences between the TxC {TXC_SCHEMA_VERSION} schema and the PTI profile v{PTI_PROFILE_VERSION}</a>.</p>
       <p className="govuk-body">From 31 December 2020, files non-compliant to the PTI profile {PTI_PROFILE_VERSION} will be rejected upon submission.</p>
       <p className="govuk-body">The feedback from the first upload validation is provided to the user to share with their software suppliers. In the second review step, a further data quality check produces a report highlighting common errors. Some observations are critical and must be rectified; others are advisory and may be false positives. Operators should use these reports as suggested improvements to their timetable data.</p>
 
