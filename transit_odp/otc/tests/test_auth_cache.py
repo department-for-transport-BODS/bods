@@ -1,7 +1,12 @@
+import logging
 from http import HTTPStatus
 from unittest.mock import Mock, patch
 
+import pytest
+import requests
+
 from transit_odp.otc.client import OTCAuthenticator
+from transit_odp.otc.client.auth import OTCAuthorizationTokenException
 
 
 class TestOTCAPIAuthCache:
@@ -55,3 +60,27 @@ class TestOTCAPIAuthCache:
         # Cache got called for value
         assert cache_mock.get.call_count == 2
         cache_mock.set.assert_called_once()
+
+    @patch("transit_odp.otc.client.auth.cache")
+    @patch("transit_odp.otc.client.auth.requests.post")
+    def test_failed_token_request_does_not_log_secret(
+        self, post_mock: Mock, cache_mock: Mock, settings, caplog
+    ) -> None:
+        settings.OTC_CLIENT_SECRET = "test-client-secret"
+        cache_mock.get.return_value = None
+        response = requests.Response()
+        response.status_code = HTTPStatus.UNAUTHORIZED
+        response.url = "https://example.com/token"
+        post_mock.return_value = response
+
+        with caplog.at_level(logging.INFO), pytest.raises(
+            OTCAuthorizationTokenException, match="Couldn't fetch Authorization token"
+        ):
+            OTCAuthenticator().token
+
+        assert (
+            post_mock.call_args.kwargs["data"]["client_secret"] == "test-client-secret"
+        )
+        assert "Couldn't fetch Authorization token" in caplog.text
+        assert "test-client-secret" not in caplog.text
+        cache_mock.set.assert_not_called()
