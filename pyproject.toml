@@ -97,7 +97,7 @@ requests-mock = "~=1.11.0"
 werkzeug = "~=3.0.1"
 debugpy = "1.8.0"
 hupper = "^1.12"
-docutils = "^0.20.1"
+docutils = ">=0.20.1,<0.24.0"
 djlint = "^1.36.4"
 
 [build-system]
