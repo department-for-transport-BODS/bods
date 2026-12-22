@@ -34,8 +34,6 @@ RUN apt-get update && apt-get install -y \
             zlib1g-dev \
             postgresql \
             libpoppler-dev \
-            nodejs \
-            npm \
             binutils \
             libgeos-dev
 
